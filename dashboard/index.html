@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14251f">
+  <meta name="description" content="工業異常偵測、熱圖與邊緣部署實驗比較。">
+  <title>EdgeInspect | 工業異常檢測</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M3 12h5l2-4 3.5 8 2-4H21"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M5 12h14"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-3m5 3V9m5 7V5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6m3-5v5l3 2"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 13h8m-8 4h6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></symbol>
+    <symbol id="i-memory" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01m4-9h4m-4 9h4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 16-5-5L6 21"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 3v6m5 0v6m-9 0v6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5m-4.4-4a8 8 0 0 1 13.5-1.5L20 12M4 12l1.9 5.5a8 8 0 0 0 13.5-1.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7-9 9m7 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主選單">
+      <a class="brand" href="#inspection" aria-label="EdgeInspect 檢測工作台">
+        <span class="brand-mark"><svg class="icon"><use href="#i-mark"/></svg></span>
+        <span><span class="brand-name">EdgeInspect</span><span class="brand-subtitle">邊緣視覺檢測</span></span>
+      </a>
+      <nav class="nav-list" aria-label="工作區">
+        <a href="#inspection" data-view="inspection" aria-label="檢測工作台" title="檢測工作台" aria-current="page"><svg class="icon"><use href="#i-scan"/></svg><span>檢測工作台</span><svg class="icon nav-arrow"><use href="#i-chevron"/></svg></a>
+        <a href="#experiments" data-view="experiments" aria-label="實驗比較" title="實驗比較"><svg class="icon"><use href="#i-chart"/></svg><span>實驗比較</span><svg class="icon nav-arrow"><use href="#i-chevron"/></svg></a>
+        <a href="#history" data-view="history" aria-label="檢測紀錄" title="檢測紀錄"><svg class="icon"><use href="#i-history"/></svg><span>檢測紀錄</span><span class="nav-count" id="history-count" hidden>0</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="edge-card">
+          <span class="edge-icon"><svg class="icon"><use href="#i-cpu"/></svg></span>
+          <div class="edge-details"><strong id="edge-device">執行節點</strong><span id="edge-platform">正在連線</span></div>
+        </div>
+        <a class="api-link" href="/docs" target="_blank" rel="noopener"><svg class="icon"><use href="#i-doc"/></svg> API 文件 <svg class="icon external"><use href="#i-external"/></svg></a>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><span>工作區</span><svg class="icon"><use href="#i-chevron"/></svg><strong id="current-view">檢測工作台</strong></div>
+        <div class="topbar-status">
+          <span class="status-pill" id="service-status" data-state="pending"><i></i><span id="service-label">連線中</span></span>
+          <span class="top-divider" aria-hidden="true"></span>
+          <span class="connection-label" id="esp-status" title="ESP32 連線狀態">ESP32 <span>未連線</span></span>
+        </div>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <section id="inspection" class="view" aria-labelledby="inspection-title">
+          <div class="page-heading">
+            <div><h1 id="inspection-title">檢測工作台</h1><p>選擇樣本與模型，定位產品表面的異常區域。</p></div>
+            <span class="mode-pill" id="data-mode" hidden><svg class="icon"><use href="#i-info"/></svg><span></span></span>
+          </div>
+          <div class="notice" id="notice" role="alert" hidden></div>
+          <div class="summary-grid" aria-label="最新檢測摘要">
+            <article class="metric-card">
+              <span class="metric-icon"><svg class="icon"><use href="#i-target"/></svg></span>
+              <div><h2>異常分數</h2><div class="metric-value" id="metric-score">—</div><div class="metric-subtitle" id="metric-threshold">門檻 —</div></div>
+              <span class="result-pill" id="metric-result" hidden></span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-icon"><svg class="icon"><use href="#i-speed"/></svg></span>
+              <div><h2>推論延遲</h2><div class="metric-value" id="metric-latency">—</div><div class="metric-subtitle" id="metric-e2e" title="含讀圖、首次建模（如需）與圖像輸出">端到端 —</div></div>
+            </article>
+            <article class="metric-card">
+              <span class="metric-icon"><svg class="icon"><use href="#i-memory"/></svg></span>
+              <div><h2>特徵儲存</h2><div class="metric-value" id="metric-feature">—</div><div class="metric-subtitle" id="metric-model">模型大小 —</div></div>
+            </article>
+          </div>
+
+          <div class="inspection-grid">
+            <div class="inspection-output">
+              <section class="card visual-panel" aria-labelledby="visual-title" id="visual-panel" aria-busy="false">
+                <div class="card-heading"><div><h2 id="visual-title">視覺檢測結果</h2><p id="visual-meta">完成檢測後顯示影像與異常區域</p></div><div class="segmented" role="group" aria-label="熱圖顯示方式"><button type="button" id="show-overlay" aria-pressed="true" disabled>疊加圖</button><button type="button" id="show-heatmap" aria-pressed="false" disabled>熱圖</button></div></div>
+                <div class="image-grid">
+                  <figure class="image-tile">
+                    <div class="image-frame" id="input-frame"><img id="input-image" alt="待檢測的產品影像" hidden><div class="image-placeholder"><svg class="icon"><use href="#i-image"/></svg><span>等待選取影像</span></div></div>
+                    <figcaption><svg class="icon"><use href="#i-image"/></svg>原始影像</figcaption>
+                  </figure>
+                  <figure class="image-tile">
+                    <div class="image-frame" id="heat-frame"><img id="heat-image" alt="標示異常程度的影像" hidden><div class="image-placeholder"><svg class="icon"><use href="#i-layers"/></svg><span>等待檢測結果</span></div></div>
+                    <figcaption><span><svg class="icon"><use href="#i-layers"/></svg>異常定位</span><span class="legend" aria-label="由低到高的異常程度"><span>低</span><i></i><span>高</span></span></figcaption>
+                  </figure>
+                </div>
+              </section>
+
+              <section class="card resource-panel" aria-labelledby="resource-title">
+                <div class="card-heading"><h2 id="resource-title">推論與系統資源</h2><span class="plain-label" id="resource-device">—</span></div>
+                <div class="resource-grid">
+                  <div><span>特徵抽取</span><strong id="resource-backbone">—</strong></div>
+                  <div><span>異常評分</span><strong id="resource-scoring">—</strong></div>
+                  <div><span>熱圖後處理</span><strong id="resource-postprocess">—</strong></div>
+                  <div><span>圖像輸出</span><strong id="resource-display">—</strong></div>
+                  <div><span>CPU</span><strong id="resource-cpu">—</strong></div>
+                  <div><span>程序記憶體</span><strong id="resource-memory">—</strong></div>
+                </div>
+              </section>
+            </div>
+
+            <section class="card settings-panel" aria-labelledby="settings-title">
+              <div class="card-heading"><h2 id="settings-title"><svg class="icon"><use href="#i-sliders"/></svg>檢測設定</h2></div>
+              <form id="inspection-form">
+                <div class="form-pair">
+                  <label for="category-select">產品類別<select id="category-select" name="category" disabled><option>讀取中…</option></select></label>
+                  <label for="shot-select">正常樣本數<select id="shot-select" name="shot"><option value="1">1-shot</option><option value="2" selected>2-shot</option><option value="4">4-shot</option></select></label>
+                </div>
+                <fieldset class="model-field"><legend>異常偵測方法</legend><div class="model-options">
+                  <label class="model-option"><input type="radio" name="method" value="subspace" checked><span class="radio-mark" aria-hidden="true"></span><span><strong>SubspaceAD</strong><small>PCA 子空間</small></span></label>
+                  <label class="model-option"><input type="radio" name="method" value="patchcore"><span class="radio-mark" aria-hidden="true"></span><span><strong>PatchCore</strong><small>Coreset 記憶庫</small></span></label>
+                </div></fieldset>
+                <div class="sample-field" aria-labelledby="samples-title"><div class="field-heading"><h3 id="samples-title">測試樣本</h3><span id="sample-count"></span></div><div class="sample-list" id="sample-list" role="group" aria-labelledby="samples-title"><span class="empty-inline">正在讀取樣本…</span></div></div>
+                <label class="upload-control" id="upload-control" for="file-input"><svg class="icon"><use href="#i-upload"/></svg><span id="file-label">上傳自訂影像</span><input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" aria-label="上傳自訂影像"></label>
+                <button class="button primary" id="inspect-button" type="submit" disabled><svg class="icon"><use href="#i-scan"/></svg><span>開始檢測</span></button>
+                <button class="button secondary" id="trigger-button" type="button" disabled><svg class="icon"><use href="#i-zap"/></svg>模擬 ESP32 觸發</button>
+              </form>
+              <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+            </section>
+          </div>
+        </section>
+
+        <section id="experiments" class="view" aria-labelledby="experiments-title" hidden>
+          <div class="page-heading"><div><h1 id="experiments-title">實驗比較</h1><p>比較不同模型配置的偵測品質、延遲與記憶體用量。</p></div><button class="button outline" type="button" id="refresh-experiments"><svg class="icon"><use href="#i-refresh"/></svg>重新整理</button></div>
+          <p class="notice" id="benchmark-notice" role="status" hidden></p>
+          <div class="card experiment-filters" aria-label="結果篩選">
+            <label>資料來源<select id="benchmark-mode"><option value="">載入中…</option></select></label>
+            <label>執行硬體<select id="benchmark-hardware"><option value="">全部硬體</option></select></label>
+            <label>模型<select id="benchmark-method"><option value="">全部模型</option><option value="subspace">SubspaceAD</option><option value="patchcore">PatchCore</option></select></label>
+            <label>產品類別<select id="benchmark-category"><option value="">全部類別</option></select></label>
+            <label>實驗<select id="benchmark-experiment"><option value="">全部實驗</option><option value="E1">E1 基準比較</option><option value="E2">E2 少樣本數量</option><option value="E3">E3 PCA 維度</option><option value="E4">E4 Coreset 比例</option><option value="E5">E5 解析度與 Backbone</option><option value="E6">E6 邊緣硬體</option></select></label>
+          </div>
+          <section class="card chart-panel" aria-labelledby="chart-title">
+            <div class="card-heading"><div><h2 id="chart-title">偵測品質與延遲</h2><p id="chart-description">圓點大小代表峰值程序記憶體。Pareto 標記是所選比較組的配置平均值。</p></div><div class="chart-legend" id="chart-legend" hidden><span><i></i>SubspaceAD</span><span><i></i>PatchCore</span><span id="pareto-legend" hidden><i></i>Pareto frontier</span></div></div>
+            <label class="pareto-control" id="pareto-control" hidden>Pareto 比較組<select id="pareto-group" aria-label="選擇 Pareto 比較組"></select></label>
+            <div class="chart-wrap" id="chart-wrap" hidden><canvas id="benchmark-chart" role="img" aria-label="橫軸為端到端 P95 延遲，縱軸為影像 AUROC 的實驗散點圖"></canvas><div class="chart-tooltip" id="chart-tooltip" hidden></div></div>
+            <div class="section-empty" id="chart-empty"><svg class="icon"><use href="#i-chart"/></svg><strong>等待實驗結果</strong><span>完成基準測試後，曲線與量測值將出現在這裡。</span></div>
+          </section>
+          <section class="card table-panel" aria-labelledby="benchmark-results-title">
+            <div class="card-heading"><h2 id="benchmark-results-title">量測明細</h2><span class="plain-label" id="benchmark-count">0 筆</span></div>
+            <div class="table-scroll" id="benchmark-table-wrap" hidden><table><thead><tr><th scope="col">方法 / Backbone</th><th scope="col">類別</th><th scope="col">Shots / Seed</th><th scope="col">測試範圍</th><th scope="col">影像 / 像素 AUROC</th><th scope="col">召回率 / FPR</th><th scope="col">推論 P50 / P95</th><th scope="col">端到端 P50 / P95</th><th scope="col">記憶體 / 特徵</th><th scope="col">吞吐量</th></tr></thead><tbody id="benchmark-table"></tbody></table></div>
+            <div class="table-pagination" id="benchmark-pagination" hidden><button type="button" class="button outline" id="benchmark-prev">上一頁</button><span id="benchmark-page"></span><button type="button" class="button outline" id="benchmark-next">下一頁</button></div>
+            <p class="empty-table" id="benchmark-table-empty">目前沒有可比較的量測資料。</p>
+          </section>
+        </section>
+
+        <section id="history" class="view" aria-labelledby="history-title" hidden>
+          <div class="page-heading"><div><h1 id="history-title">檢測紀錄</h1><p>查看此瀏覽器分頁的最近檢測結果。</p></div><a class="button outline" href="#inspection"><svg class="icon"><use href="#i-scan"/></svg>返回工作台</a></div>
+          <section class="card table-panel" aria-label="本次檢測紀錄">
+            <div class="table-scroll" id="history-table-wrap" hidden><table><thead><tr><th scope="col">時間</th><th scope="col">產品類別 / 樣本</th><th scope="col">模型</th><th scope="col">結果</th><th scope="col">分數</th><th scope="col">推論延遲</th><th scope="col">檢測詳情</th></tr></thead><tbody id="history-table"></tbody></table></div>
+            <div class="section-empty" id="history-empty"><svg class="icon"><use href="#i-history"/></svg><strong>目前沒有檢測紀錄</strong><span>完成一次檢測後即可在這裡查看。</span></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,121 @@
+# 少樣本工業異常偵測實驗報告
+
+## 實驗協定
+
+使用 MVTec AD 的 `bottle`、`screw`、`metal_nut`、`capsule`。雲端實驗使用 Linux x86_64 CPU、PyTorch 2.8.0+cpu、batch size 1 及 2 個 PyTorch 執行緒。實驗在同一組類別、seed 與 shot 內使用相同的正常參考影像、校正影像與測試樣本。門檻根據 8 張額外、獨立的訓練正常影像，用事先選定的 95% 經驗分位數與 `higher` 規則取得。以超過門檻為異常。測試集的影像標籤和像素遮罩用於評估。
+
+可移植實作的結果分別以全測試集與限量子集呈現。全測試集包含四類共 490 張測試影像。限量子集在每類各取 12 張正常與 12 張異常影像，異常樣本依瑕疵類型輪流選取。兩組的 Pixel AUROC 格點不同，結果表保留 `test_scope` 與 `pixel_grid`。
+
+## E1 共同協定基準
+
+設定為 seed 11、2-shot、輸入 112×112。使用四類完整測試集，Pixel AUROC 以共同的 224×224 格點評估。下表為各類別先計算指標，再取四類等權平均。
+
+| 指標 | SubspaceAD · DINOv2 Small · rank 16 | PatchCore · ResNet18 · 10% coreset |
+|---|---:|---:|
+| Image AUROC ↑ | 0.6868 | 0.6228 |
+| Pixel AUROC ↑ | 0.9333 | 0.8761 |
+| Defect Recall ↑ | 43.76% | 39.47% |
+| False Positive Rate ↓ | 12.37% | 17.78% |
+| 推論 P95 ↓ | 65.19 ms | 64.31 ms |
+| 端到端 P95 ↓ | 89.28 ms | 91.76 ms |
+| 峰值 RSS ↓ | 540.48 MiB | 407.12 MiB |
+| 骨幹 P50 ↓ | 32.16 ms | 13.62 ms |
+| 異常評分 P50 ↓ | 0.143 ms | 1.121 ms |
+| 模型狀態大小 ↓ | 84.15 MiB | 10.63 MiB |
+| 特徵儲存大小 ↓ | 25.50 KiB | 39.00 KiB |
+
+在這組條件下，SubspaceAD 的影像與像素 AUROC 較高，PatchCore 的模型狀態與峰值 RSS 較小。SubspaceAD 的 PCA 狀態小於這組 PatchCore coreset，但骨幹計算 P50 仍約是後者 2.36 倍。因此需要同時看骨幹、特徵與評分成本，再解讀端到端延遲。以同一 seed 觀察，瓶身兩個方法的 Image AUROC 皆高於 0.94，螺絲均約為 0.5。整體平均會掩蓋這種物件差異。
+
+## E2 少樣本比較
+
+固定 seeds 11、22、33，在四類、兩種方法、三種 shot 數下完成 72 次量測。每類使用 24 張測試影像，Pixel AUROC 使用 128×128 格點。Image AUROC 以每 seed 的四類平均報告均值與樣本標準差，其餘指標報告四類三個 seeds 的平均。
+
+| Shots | 方法 | Image AUROC | Pixel AUROC | Recall | FPR |
+|---:|---|---:|---:|---:|---:|
+| 1 | SubspaceAD | 0.6759 ± 0.0608 | 0.9420 | 38.89% | 11.11% |
+| 1 | PatchCore | 0.6418 ± 0.0288 | 0.8641 | 27.08% | 6.25% |
+| 2 | SubspaceAD | 0.6672 ± 0.0571 | 0.9444 | 40.97% | 10.42% |
+| 2 | PatchCore | 0.6545 ± 0.0301 | 0.8949 | 37.50% | 11.11% |
+| 4 | SubspaceAD | 0.6829 ± 0.0419 | 0.9508 | 40.97% | 14.58% |
+| 4 | PatchCore | 0.6788 ± 0.0276 | 0.9181 | 45.14% | 15.97% |
+
+從 1-shot 增至 4-shot 時，PatchCore 的平均 Recall 增加約 18 個百分點，FPR 也增加約 10 個百分點。SubspaceAD 的 Pixel AUROC 提升約 0.009，Image AUROC 的變化小於三個 seeds 的標準差。兩者都需要用足夠的正常校正影像驗證最終產線門檻。
+
+## E3／E4 特徵壓縮
+
+固定 2-shot、seed 11、112×112 輸入，使用和 E2 相同的限量測試集。表內為四類平均值。特徵儲存計算 PCA 的均值與基底，或 coreset 保留向量的位元組數。
+
+| 配置 | 特徵儲存 | Image AUROC | Pixel AUROC | 異常評分 P50 |
+|---|---:|---:|---:|---:|
+| SubspaceAD，rank 8 | 13.50 KiB | 0.6684 | 0.9311 | 0.146 ms |
+| SubspaceAD，rank 16 | 25.50 KiB | 0.6771 | 0.9483 | 0.145 ms |
+| SubspaceAD，rank 32 | 49.50 KiB | 0.7170 | 0.9520 | 0.157 ms |
+| PatchCore，2.5% | 9.00 KiB | 0.5417 | 0.6390 | 0.167 ms |
+| PatchCore，5% | 19.00 KiB | 0.6163 | 0.8481 | 0.157 ms |
+| PatchCore，10% | 39.00 KiB | 0.6354 | 0.8970 | 0.201 ms |
+| PatchCore，25% | 98.00 KiB | 0.6719 | 0.9078 | 0.208 ms |
+
+由 rank 32 壓至 rank 8，特徵空間減少 72.7%，Image AUROC 降低 0.0486。PatchCore 由 25% 降至 2.5% 時，特徵空間減少 90.8%，Pixel AUROC 由 0.9078 降至 0.6390。這兩組的異常評分 P50 變動約為百分之一至百分之四毫秒，較大的儲存節省只帶來有限的評分時間變化。
+
+## E5 解析度與骨幹
+
+維持 E3／E4 的測試範圍、seed 和 shot，從 112 提高至 168 像素。兩個配置的四類平均 Image AUROC 都提升。PCA rank 固定後，SubspaceAD 的特徵儲存維持 25.50 KiB。PatchCore 保留固定比例，影像產生的 patch 數量增加後，memory bank 由 39.00 KiB 增至 88.00 KiB。
+
+| 可移植配置 | 輸入 | Image AUROC | Pixel AUROC | 端到端 P95 | 峰值 RSS |
+|---|---:|---:|---:|---:|---:|
+| DINOv2 Small · rank 16 | 112 px | 0.6771 | 0.9483 | 61.76 ms | 539.08 MiB |
+| DINOv2 Small · rank 16 | 168 px | 0.7361 | 0.9542 | 107.01 ms | 542.49 MiB |
+| ResNet18 · coreset 10% | 112 px | 0.6354 | 0.8970 | 52.42 ms | 407.17 MiB |
+| ResNet18 · coreset 10% | 168 px | 0.7031 | 0.9308 | 58.78 ms | 407.05 MiB |
+
+骨幹比較另使用每類 8 張正常與 8 張異常測試影像，完成四類共 32 次量測。維持 2-shot、seed 11 與 128×128 像素評估格點。SubspaceAD 固定 rank 64，PatchCore 固定 10% coreset。以下為此子集的四類平均。 [骨幹比較原始結果](results/cloud-backbones/runs.csv) · [骨幹比較 Pareto 圖](results/cloud-backbones/pareto.png)
+
+| 骨幹 | 輸入 | Image AUROC | Pixel AUROC | 端到端 P95 | 峰值 RSS |
+|---|---:|---:|---:|---:|---:|
+| DINOv2 Small | 112 px | 0.7227 | 0.9635 | 79.48 ms | 539.94 MiB |
+| DINOv2 Base | 112 px | 0.7891 | 0.9661 | 170.53 ms | 789.64 MiB |
+| DINOv2 Small | 168 px | 0.7812 | 0.9729 | 115.39 ms | 541.70 MiB |
+| DINOv2 Base | 168 px | 0.7891 | 0.9720 | 250.45 ms | 794.23 MiB |
+| ResNet18 | 112 px | 0.6680 | 0.9293 | 52.60 ms | 407.13 MiB |
+| Wide ResNet50 | 112 px | 0.6836 | 0.9279 | 73.60 ms | 714.56 MiB |
+| ResNet18 | 168 px | 0.7344 | 0.9485 | 54.41 ms | 407.14 MiB |
+| Wide ResNet50 | 168 px | 0.7500 | 0.9584 | 109.60 ms | 714.56 MiB |
+
+在 168 px 下，DINOv2 Base 相對 Small 的 Image AUROC 增加約 0.008，端到端 P95 約為 2.17 倍。Wide ResNet50 相對 ResNet18 的 Image AUROC 增加約 0.016，端到端 P95 約為 2.01 倍。這些結果能界定雲端 CPU 上的候選配置，板端因運算裝置不同需要各自量測。
+
+## 雲端 Pareto 比較
+
+下圖對同一組類別、seed 與測試影像比較。實心代表在 Image AUROC、Pixel AUROC、端到端 P95 延遲和峰值 RSS 的共同目標下位於 Pareto 前緣，點大小表示峰值 RSS。這組 2-shot 限量測試中，DINOv2 Small 168 px 的影像與像素 AUROC 最高，ResNet18 168 px 的峰值 RSS 與延遲較低，可以作為另一個部署候選。板端取捨需以 E6 的硬體資料重算。 [原始結果](results/cloud/runs.csv) · [配對壓縮比較](results/cloud-ablation/pareto.csv)
+
+![雲端 CPU 的品質、延遲及記憶體 Pareto 圖](results/cloud-ablation/pareto.png)
+
+## 板端實驗與展示
+
+提供 Pi 4B 與 Jetson Thor 共用 E6 部署與量測腳本、ESP32 接線和韌體。ESP32 Dev Module 的交叉編譯通過，Arduino CLI 1.3.1 與 Espressif core 2.0.17 下使用 264,385 bytes 程式空間，靜態全域資料 21,424 bytes。以 Linux 虛擬序列埠驗證了觸發、PASS／FAIL 回覆及看板可讀取的檢測結果。實際相機擷取、警示燈與 E6 硬體量測仍需接上裝置驗證。 [板端部署與驗收](deployment/README.md) · [ESP32 燒錄與接線](firmware/README.md)
+
+官方 SubspaceAD Giant 和官方 PatchCore 的原版完整結果仍待依固定版本在相容設備執行。本報告的 E1 量測使用上表的可移植配置。 [官方基準重現流程](upstream/README.md)
+
+## 重跑本報告的抽樣規模
+
+下列命令使用各自的輸出資料夾，會保留已完成的組合。建立 `portable` 的三個階段時，用 `--resume` 合併重複的設定與實驗標記。
+
+```bash
+python -m edgead.benchmark --data data/mvtec-ad --suite portable \
+  --experiments E1 --shots 2 --seeds 11 --pixel-resolution 224 --threads 2 \
+  --out results/local/portable --resume
+
+python -m edgead.benchmark --data data/mvtec-ad --suite portable \
+  --experiments E1 E2 --max-test-per-label 12 --pixel-resolution 128 --threads 2 \
+  --out results/local/portable --resume
+
+python -m edgead.benchmark --data data/mvtec-ad --suite portable \
+  --experiments E3 E4 E5 --shots 2 --seeds 11 --max-test-per-label 12 \
+  --pixel-resolution 128 --threads 2 --out results/local/portable --resume
+
+python -m edgead.benchmark --data data/mvtec-ad --suite full --experiments E5 \
+  --resolutions 112 168 --shots 2 --seeds 11 --max-test-per-label 8 \
+  --pixel-resolution 128 --threads 2 --out results/local/backbones --resume
+
+python -m edgead.report --inputs results/local/portable/runs.json \
+  --experiments E3 E4 E5 --out results/local/ablation --plot
+```
