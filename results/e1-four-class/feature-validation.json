@@ -1,0 +1,22 @@
+{
+  "336": {
+    "grid": [
+      24,
+      24
+    ],
+    "tokens_equal": true,
+    "saliency_equal": true,
+    "max_token_delta": 0.0,
+    "max_saliency_delta": 0.0
+  },
+  "672": {
+    "grid": [
+      48,
+      48
+    ],
+    "tokens_equal": true,
+    "saliency_equal": true,
+    "max_token_delta": 0.0,
+    "max_saliency_delta": 0.0
+  }
+}
