@@ -55,3 +55,56 @@ python -m edgead.server --data /data/mvtec-ad --device cpu \
 `--camera` 可指定索引、影像裝置路徑或固定測試影像。省略時，實體觸發會對 Dashboard 選定的最後一張樣本執行檢測。若 Linux 沒有序列埠或相機的存取權，確認裝置路徑與目前使用者的 `dialout`／`video` 群組設定。
 
 在同一網路開啟 `http://邊緣電腦IP:3000`，選擇產品類別與模型，先執行一次檢測以預載權重。工件放到感測器位置後，檢查畫面上的分數、熱圖、延遲與資源數據，並比對 ESP32 指示燈。使用固定測試影像可先驗證序列流程，插上相機後再驗證取像到判定的實機鏈路。
+
+## 在 Pi 上選用六層 SubspaceAD
+
+EdgeInspect 的 DINOv2 Small 預設融合第 3、4、5、6 個 Transformer 區塊的輸出。將前六個區塊匯出為獨立權重後，推論可以在第六個區塊結束。使用專案的 `dinov2-small-6block` 選項會保留原本的四層取值位置。
+
+在專案根目錄執行。若已有原始十二層權重，直接將 `EDGEAD_DINO_MODEL_DIR` 設為其上層目錄，從匯出步驟開始。輸出目錄請使用新的路徑。
+
+```bash
+export EDGEAD_DINO_MODEL_DIR="$PWD/.cache/models"
+hf download facebook/dinov2-with-registers-small \
+  --revision 0d9846e56b43a21fa46d7f3f5070f0506a5795a9 \
+  --include config.json model.safetensors \
+  --local-dir "$EDGEAD_DINO_MODEL_DIR/dinov2-with-registers-small"
+python -m edgead.export_prefix \
+  --source "$EDGEAD_DINO_MODEL_DIR/dinov2-with-registers-small" \
+  --out "$EDGEAD_DINO_MODEL_DIR/dinov2-with-registers-small-6block"
+
+python -m edgead.server --data data/mvtec-ad --device cpu --threads 4 \
+  --resolution 224 --rank 64 --subspace-backbone dinov2-small-6block
+```
+
+### 重跑 Pi 的壓縮比較
+
+在 Pi 4B 的 Linux 環境執行，使用 `vcgencmd` 記錄溫度與韌體旗標。程式以相同的 `bottle` 2-shot 切分、83 張影像和三組 seed，輪替五個配置的量測順序。每張都從 PNG 解碼到熱圖輸出完成才停止端到端計時。熱圖雜湊涵蓋原尺寸，Pixel AUROC 另用 128×128 格點計算。每個 seed 完成後才發布該組結果。
+
+```bash
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 NUMEXPR_NUM_THREADS=4
+out=results/local/pi-compression
+python -m experiments.pi_compression.benchmark --models "$EDGEAD_DINO_MODEL_DIR" \
+  --data data/mvtec-ad --out "$out" --seeds 11 22 33
+python -m experiments.pi_compression.summarize "$out"
+```
+
+若中斷，可以用 `--seeds` 只指定尚未完成的組別。從 GitHub 取得的逐張紀錄也可以直接執行 `python -m experiments.pi_compression.summarize results/pi-compression-bottle` 重算。[Pi 壓縮結果](../results/pi-compression-bottle/comparison.csv) · [逐張一致性核對](../results/pi-compression-bottle/validation.csv)
+
+### 重跑 Pi 與桌機的 CPU 對照
+
+在 Pi 與 i7 桌機各執行下列命令。將 `board` 分別設為 `pi4b` 或 `desktop`。兩台使用相同的程式版本、權重與資料，PyTorch 使用 4 個 CPU 執行緒，batch size 為 1。這組量測使用預設十二層 Small 和 ResNet18，在 224／336 px 下產生熱圖，省略離線 Pixel AUROC 統計。
+
+```bash
+board=pi4b
+python -m edgead.benchmark --experiments E6 --device cpu --hardware "$board" \
+  --categories bottle --shots 2 --seeds 11 22 33 --threads 4 --warmup 3 \
+  --skip-pixel --data data/mvtec-ad --out "results/local/e6-bottle/$board"
+```
+
+已提交的兩平台結果附有資料、權重與版本校驗，以及 Pi 溫度採樣。執行下列指令可從原始量測重建比較表與圖。自行量測的新資料可依同一目錄格式整理，Pi 的溫度表使用 `time,temperature,throttled,cpu_freq_khz` 欄位。[原始數據](../results/e6-bottle-cpu/)
+
+```bash
+python -m experiments.e6_cpu.summarize results/e6-bottle-cpu
+python -m pip install matplotlib
+python -m experiments.e6_cpu.plot results/e6-bottle-cpu
+```
