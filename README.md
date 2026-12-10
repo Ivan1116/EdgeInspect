@@ -78,6 +78,7 @@ python -m edgead.plot_results --pareto results/local/portable/pareto.json \
 
 - [實驗與部署報告](REPORT.md)
 - [四類 E1 共 108 組量測](results/e1-four-class/E1-runs.csv) · [E1 批次執行與核對工具](upstream/e1/)
+- [RQ1 的 1／2／4-shot 配對壓縮結果、原始數據與重跑方式](results/rq1-compression/)
 - [Pi 與桌機 CPU 延遲及記憶體](results/e6-bottle-cpu/comparison.csv) · [Pi 壓縮量測及驗證程式](experiments/pi_compression/)
 - [邊緣平台與 ESP32 部署說明](deployment/README.md)
 - [上游 E1 重現流程](upstream/README.md)

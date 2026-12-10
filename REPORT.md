@@ -75,6 +75,24 @@ PatchCore 224 px 和 SubspaceAD 336 px 使用官方入口。SubspaceAD 672 px �
 
 由 rank 32 壓至 rank 8，特徵空間減少 72.7%，Image AUROC 降低 0.0486。PatchCore 由 25% 降至 2.5% 時，特徵空間減少 90.8%，Pixel AUROC 由 0.9078 降至 0.6390。這兩組的異常評分 P50 變動約為百分之一至百分之四毫秒，較大的儲存節省只帶來有限的評分時間變化。
 
+### RQ1　壓縮的代價如何隨 shot 數改變？
+
+固定 224 px，使用部署版 DINOv2 Small 與 ResNet18，在四類全部 490 張測試影像上比較 8 個配置。1／2／4-shot 共用 E1 的巢狀正常樣本切分與 seeds 11、22、33，共 288 組。下表為壓縮後減去壓縮前的 AUROC **百分點**。先在同一類別、shot、seed 內配對，再等權平均四類與三個 seed。Pixel AUROC 採 128×128 格點。
+
+| Shot | SubspaceAD rank 64 → 16，Image | SubspaceAD rank 64 → 16，Pixel | PatchCore 10% → 2.5%，Image | PatchCore 10% → 2.5%，Pixel |
+|---|---:|---:|---:|---:|
+| 1 | −2.32 | −1.31 | −4.37 | −15.35 |
+| 2 | −3.51 | −1.43 | −4.75 | −5.91 |
+| 4 | −3.61 | −1.54 | −2.79 | −3.08 |
+
+**PatchCore 的 1-shot 定位對記憶庫壓縮最敏感。** 在 1-shot，10% 與 2.5% 分別保留 78 與 19 個向量，Pixel AUROC 由 93.18% 降至 77.83%。在 4-shot，兩者保留 313 與 78 個向量，Pixel AUROC 由 95.75% 降至 92.67%。其中 1-shot 的 `capsule` 與 `metal_nut` 定位降幅分別為 26.01 與 22.89 個百分點，`screw` 為 2.46 個百分點。較多正常樣本在相同比例下也增加了實際保留向量數，這個實驗量到兩者的合併效果。
+
+**SubspaceAD 的定位降幅較穩定。** Rank 64 → 16 的參考特徵由 97.5 降到 25.5 KiB，在三種 shot 下的 Pixel AUROC 都下降約 1.3～1.5 個百分點。影像層級的影響依類別而異，例如 4-shot 的 `bottle` Image AUROC 維持相同，`capsule` 卻下降 13.66 個百分點。
+
+另依上一節 112 px 的原條件補跑三種 shot，共 84 組（每類 24 張、seed 11）。其中原有的 28 組 2-shot 對照，擬合、校準與測試檔名均相符，Image AUROC、TP 與 FP 全數相同，Pixel AUROC 的最大絕對差為 0.00000024。兩種解析度的樣本範圍與 seed 數不同，請在各自的資料表內比較壓縮效果。[逐組結果與重跑方法](results/rq1-compression/) · [各配置平均與標準差](results/rq1-compression/summary.csv) · [配對差值與標準差](results/rq1-compression/paired.csv)
+
+![四類完整測試集上，不同 PCA rank 與記憶庫比例在三種 shot 下的影像與定位 AUROC](results/rq1-compression/quality-224.png)
+
 ## E5 解析度與骨幹
 
 維持 E3／E4 的測試範圍、seed 和 shot，從 112 提高至 168 像素。兩個配置的四類平均 Image AUROC 都提升。PCA rank 固定後，SubspaceAD 的特徵儲存維持 25.50 KiB。PatchCore 保留固定比例，影像產生的 patch 數量增加後，memory bank 由 39.00 KiB 增至 88.00 KiB。
