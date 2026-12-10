@@ -1,0 +1,160 @@
+{
+  "rows": [
+    {
+      "seed": 22,
+      "variant": "full-r64",
+      "n": 83,
+      "threshold": 0.48812001943588257,
+      "image_auroc": 0.9968253968253968,
+      "pixel_auroc_128": 0.9860357243193271,
+      "feature_bytes": 99840,
+      "backbone_bytes": 88232448,
+      "rank": 64,
+      "bank_size": null,
+      "infer_ms_p50": 675.2994428388774,
+      "infer_ms_p95": 687.422251328826,
+      "e2e_ms_p50": 720.8860460668802,
+      "e2e_ms_p95": 733.3273666445166,
+      "backbone_ms_p50": 649.3281899020076,
+      "backbone_ms_p95": 660.6732548214495,
+      "scoring_ms_p50": 2.577326027676463,
+      "scoring_ms_p95": 2.660722704604268
+    },
+    {
+      "seed": 22,
+      "variant": "full-r16",
+      "n": 83,
+      "threshold": 1.0381300449371338,
+      "image_auroc": 0.9976190476190476,
+      "pixel_auroc_128": 0.9750131206973238,
+      "feature_bytes": 26112,
+      "backbone_bytes": 88232448,
+      "rank": 16,
+      "bank_size": null,
+      "infer_ms_p50": 672.2067298833281,
+      "infer_ms_p95": 685.2328181965277,
+      "e2e_ms_p50": 718.3373989537358,
+      "e2e_ms_p95": 730.7896231999621,
+      "backbone_ms_p50": 646.8376668635756,
+      "backbone_ms_p95": 659.432745911181,
+      "scoring_ms_p50": 1.9455540459603071,
+      "scoring_ms_p95": 2.009475091472268
+    },
+    {
+      "seed": 22,
+      "variant": "bank-10pct",
+      "n": 83,
+      "threshold": 3.3809967041015625,
+      "image_auroc": 0.9746031746031746,
+      "pixel_auroc_128": 0.9813974418082255,
+      "feature_bytes": 159744,
+      "backbone_bytes": 11149176,
+      "rank": null,
+      "bank_size": 156,
+      "infer_ms_p50": 227.77578490786254,
+      "infer_ms_p95": 235.71605996694416,
+      "e2e_ms_p50": 274.1134879179299,
+      "e2e_ms_p95": 282.3637960711494,
+      "backbone_ms_p50": 195.92936686240137,
+      "backbone_ms_p95": 202.605474810116,
+      "scoring_ms_p50": 5.854642949998379,
+      "scoring_ms_p95": 6.037727720104158
+    },
+    {
+      "seed": 22,
+      "variant": "bank-2.5pct",
+      "n": 83,
+      "threshold": 5.654417037963867,
+      "image_auroc": 0.9555555555555556,
+      "pixel_auroc_128": 0.9631003426513189,
+      "feature_bytes": 39936,
+      "backbone_bytes": 11149176,
+      "rank": null,
+      "bank_size": 39,
+      "infer_ms_p50": 224.6479168534279,
+      "infer_ms_p95": 230.38329426199198,
+      "e2e_ms_p50": 270.6516480538994,
+      "e2e_ms_p95": 277.66635932493955,
+      "backbone_ms_p50": 195.89439104311168,
+      "backbone_ms_p95": 201.37768918648362,
+      "scoring_ms_p50": 2.7708050329238176,
+      "scoring_ms_p95": 2.9015159932896495
+    },
+    {
+      "seed": 22,
+      "variant": "tailcut-r64",
+      "n": 83,
+      "threshold": 0.48812001943588257,
+      "image_auroc": 0.9968253968253968,
+      "pixel_auroc_128": 0.9860357243193271,
+      "feature_bytes": 99840,
+      "backbone_bytes": 45626880,
+      "rank": 64,
+      "bank_size": null,
+      "infer_ms_p50": 367.82506783492863,
+      "infer_ms_p95": 376.5726710902527,
+      "e2e_ms_p50": 413.37756090797484,
+      "e2e_ms_p95": 424.0340336924419,
+      "backbone_ms_p50": 341.05695597827435,
+      "backbone_ms_p95": 350.00091562978923,
+      "scoring_ms_p50": 2.564345020800829,
+      "scoring_ms_p95": 2.6662765303626657
+    }
+  ],
+  "thermal": [
+    {
+      "index": 0,
+      "temp": "temp=81.8'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 12,
+      "temp": "temp=82.3'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 24,
+      "temp": "temp=83.2'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 36,
+      "temp": "temp=82.7'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 48,
+      "temp": "temp=83.2'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 60,
+      "temp": "temp=82.3'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 72,
+      "temp": "temp=82.3'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 83,
+      "temp": "temp=80.3'C",
+      "throttled": "throttled=0xe0000"
+    }
+  ],
+  "fit": [
+    "bottle/train/good/091.png",
+    "bottle/train/good/159.png"
+  ],
+  "calibration": [
+    "bottle/train/good/208.png",
+    "bottle/train/good/083.png",
+    "bottle/train/good/063.png",
+    "bottle/train/good/099.png",
+    "bottle/train/good/189.png",
+    "bottle/train/good/048.png",
+    "bottle/train/good/075.png",
+    "bottle/train/good/128.png"
+  ]
+}
