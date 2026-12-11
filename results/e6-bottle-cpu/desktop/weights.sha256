@@ -1,0 +1,3 @@
+ae98d74b7fc56b1138ce06940184aa886370b9b1686f9239d30eeb6ef1a2cb37  models/dinov2-with-registers-small/config.json
+78e7f952c5af83cf6da38f08ff52b062bbe00c1adf39c4c7e0361969f27abae7  models/dinov2-with-registers-small/model.safetensors
+f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec  .cache/torch/hub/checkpoints/resnet18-f37072fd.pth

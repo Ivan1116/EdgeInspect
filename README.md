@@ -43,6 +43,10 @@ python -m edgead.server --data data/mvtec-ad --device cpu --port 3000
 
 資料讀取 `類別/train/good/`、`類別/test/<瑕疵>/`、`類別/ground_truth/<瑕疵>/`，測試正常影像位於 `test/good/`。下載程式以固定版本鏡像取得 `bottle`、`screw`、`metal_nut`、`capsule`，驗證檔案大小及 LFS SHA-256，並保留原始授權檔。資料集採 CC BY-NC-SA 4.0。 [MVTec AD 資料集](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) · [固定版本鏡像](https://huggingface.co/datasets/foersben/mvtec-ad/tree/c75b39616f84db43677bcc8228caaafaf5096d7f)
 
+## Pi 4B 六層壓縮模型
+
+看板可用 `--subspace-backbone dinov2-small-6block` 選用六層 DINOv2 Small。先從公開的十二層 checkpoint 匯出六層權重，再啟動服務。在 Pi 4B 的 224 px 瓶身測試中，1／2／4-shot 的端到端 P50 降低 42.5%～42.9%。三組 seed 合計 747 次配對，分數、判定與原尺寸熱圖均逐張相同。[權重匯出與啟動步驟](deployment/README.md#在-pi-上選用六層-subspacead) · [三種 shot 的壓縮量測](results/rq1-compression/pi-bottle-comparison.csv)
+
 ## 重跑評估
 
 每類使用固定 seeds `11`、`22`、`33`，在同一 seed 內嵌套抽取 1／2／4 張正常影像。同一對照組共用正常影像檔名與測試檔案。另留 8 張訓練正常影像校正門檻，取事先固定的 95% 經驗分位數（`higher`），以 `score > threshold` 判定異常。在 8 張校正影像下此規則會取最高校正分數。測試瑕疵與遮罩只進入指標計算。
@@ -73,5 +77,8 @@ python -m edgead.plot_results --pareto results/local/portable/pareto.json \
 ## 下載與交付
 
 - [實驗與部署報告](REPORT.md)
+- [四類 E1 共 108 組量測](results/e1-four-class/E1-runs.csv) · [E1 批次執行與核對工具](upstream/e1/)
+- [RQ1 的 1／2／4-shot 配對壓縮結果、原始數據與重跑方式](results/rq1-compression/)
+- [Pi 與桌機 CPU 延遲及記憶體](results/e6-bottle-cpu/comparison.csv) · [Pi 壓縮量測及驗證程式](experiments/pi_compression/)
 - [邊緣平台與 ESP32 部署說明](deployment/README.md)
 - [上游 E1 重現流程](upstream/README.md)

@@ -1,0 +1,99 @@
+{
+  "category_order": [
+    "bottle",
+    "screw",
+    "metal_nut",
+    "capsule"
+  ],
+  "shots": [
+    1,
+    2,
+    4
+  ],
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "dataset_mirror_revision": "c75b39616f84db43677bcc8228caaafaf5096d7f",
+  "unique_test_images": 490,
+  "host": {
+    "architecture": "x86_64",
+    "python": "3.11.15",
+    "gpu": "NVIDIA GeForce RTX 5060 8 GB",
+    "inference_device": "cuda:0"
+  },
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "transformers": "4.57.6",
+    "kornia": "0.8.2",
+    "numpy": "1.26.4",
+    "scikit-learn": "1.5.2",
+    "scipy": "1.17.1",
+    "opencv-python-headless": "4.10.0.84",
+    "faiss-cpu": "1.11.0",
+    "pillow": "11.3.0",
+    "timm": "1.0.22"
+  },
+  "commits": {
+    "SubspaceAD": "ef56d5c8ab2f1feb7dda1c93b25cc3f73f0960d7",
+    "patchcore-inspection": "fcaa92f124fb1ad74a7acf56726decd4b27cbcad"
+  },
+  "subspacead": {
+    "weights": "facebook/dinov2-with-registers-giant@8d0d49f77fb8b5dd78842496ff14afe7dd4d85cb",
+    "weights_sha256": "c03832d44691e99b62ae28c4dfa2f134853a3614b3756c94f525109cce5a5051",
+    "input_px": [
+      336,
+      672
+    ],
+    "layers": [
+      -12,
+      -13,
+      -14,
+      -15,
+      -16,
+      -17,
+      -18
+    ],
+    "aggregation": "mean",
+    "pca_variance": 0.99,
+    "rotated_augmentations": 30,
+    "dtype": "FP32 backbone, FP64 PCA",
+    "score_aggregation": "upstream default",
+    "336_execution": "native unmodified upstream main.py",
+    "672_execution": "upstream main with memory adapter; Transformers records only saliency attention layer 6, all attention layers compute in eager FP32; identical image embeddings are cached losslessly; flatten pixel vectors use arrays in original order",
+    "efficiency_measurement": false
+  },
+  "patchcore": {
+    "input_px": 224,
+    "resize": 256,
+    "backbone": "ImageNet V1 Wide ResNet-50-2",
+    "layers": [
+      "layer2",
+      "layer3"
+    ],
+    "coreset": 0.1,
+    "nearest_neighbors": 1,
+    "faiss_device": "cpu",
+    "execution": "unmodified upstream entry point"
+  },
+  "evaluation": {
+    "protocol": "project common few-shot split; full test set; no threshold selected on test labels",
+    "metrics": [
+      "image AUROC",
+      "all-test pixel AUROC"
+    ],
+    "summary": "unweighted category mean per seed, then mean and sample SD over three seeds",
+    "subspacead_csv_precision": "four decimals as exported by official program",
+    "official_internal_thresholds": "PatchCore computes its optional best-F1 threshold internally; used only the threshold-independent AUROCs",
+    "training_order": "both methods see the same file set. Independent SubspaceAD process per category for consistent seeds."
+  },
+  "validation": {
+    "file": "feature-validation.json",
+    "image": "bottle/test/broken_large/000.png",
+    "336_reference": "standard all-GPU attention recorder",
+    "672_reference": "all 40 attention outputs retained, with 39 unused tensors held in file-backed FP32 storage",
+    "comparison": "elementwise equality of all fused feature tokens and full saliency map"
+  }
+}

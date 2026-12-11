@@ -12,6 +12,8 @@ import numpy as np
 from PIL import Image
 
 
+SMALL_PREFIX_DEPTH = 6
+
 DINO_REVISIONS = {
     "small": "0d9846e56b43a21fa46d7f3f5070f0506a5795a9",
     "base": "a1d738ccfa7ae170945f210395d99dde8adb1805",
@@ -70,6 +72,7 @@ class TorchBackbone:
         if self.device.type == "cuda" and not torch.cuda.is_available():
             raise ValueError("CUDA was requested but is unavailable in the current PyTorch runtime")
         self.is_dino = name.startswith("dinov2_")
+        self.small_prefix = name == "dinov2_small_6block"
         if self.is_dino:
             self.model = self._load_dino(name.removeprefix("dinov2_"))
             self.resampling = Image.Resampling.BICUBIC
@@ -116,14 +119,19 @@ class TorchBackbone:
         except ImportError as error:
             raise RuntimeError("Install transformers to use DINOv2.") from error
 
-        name = f"dinov2-with-registers-{size}"
+        name = f"dinov2-with-registers-{size.replace('_', '-')}"
         local_root = os.environ.get("EDGEAD_DINO_MODEL_DIR")
         if local_root:
             local_path = Path(local_root).expanduser().resolve() / name
             if local_path.is_dir():
-                return AutoModel.from_pretrained(
-                    local_path, local_files_only=True, use_safetensors=True
-                )
+                model = AutoModel.from_pretrained(local_path, local_files_only=True, use_safetensors=True)
+                if self.small_prefix and model.config.num_hidden_layers != SMALL_PREFIX_DEPTH:
+                    raise ValueError(f"Expected {SMALL_PREFIX_DEPTH} DINOv2 Small blocks at {local_path}")
+                return model
+        if self.small_prefix:
+            raise FileNotFoundError(
+                f"Export {name} with python -m edgead.export_prefix and set EDGEAD_DINO_MODEL_DIR"
+            )
         return AutoModel.from_pretrained(
             f"facebook/{name}", revision=DINO_REVISIONS[size], use_safetensors=True
         )
@@ -134,7 +142,10 @@ class TorchBackbone:
         depth = config.num_hidden_layers
         side = tensor.shape[-1] // config.patch_size
         front = 1 + config.num_register_tokens
-        if depth >= 24:
+        if self.small_prefix:
+            # Preserve the Small 12-block model's original hidden-state indices.
+            layers = range(3, SMALL_PREFIX_DEPTH + 1)
+        elif depth >= 24:
             # Official SubspaceAD defaults for Large and its published Giant experiment.
             layers = range(-18, -11)
         else:
@@ -187,7 +198,7 @@ def load_backbone(method: str, name: str, device: str) -> DemoBackbone | TorchBa
         return DemoBackbone()
 
     supported = {
-        "subspacead": {f"dinov2_{size}" for size in DINO_REVISIONS},
+        "subspacead": {f"dinov2_{size}" for size in DINO_REVISIONS} | {"dinov2_small_6block"},
         "patchcore": {"wide_resnet50_2", "resnet18"},
     }
     if name not in supported[method]:
