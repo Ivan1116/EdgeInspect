@@ -1,0 +1,163 @@
+{
+  "shots": 4,
+  "rows": [
+    {
+      "seed": 33,
+      "variant": "full-r64",
+      "n": 83,
+      "threshold": 0.45174330472946167,
+      "image_auroc": 0.9976190476190476,
+      "pixel_auroc_128": 0.9861871084937838,
+      "feature_bytes": 99840,
+      "backbone_bytes": 88232448,
+      "rank": 64,
+      "bank_size": null,
+      "infer_ms_p50": 695.4192530829459,
+      "infer_ms_p95": 704.6070898417383,
+      "e2e_ms_p50": 742.0027691405267,
+      "e2e_ms_p95": 751.601744722575,
+      "backbone_ms_p50": 667.6262151449919,
+      "backbone_ms_p95": 676.229126076214,
+      "scoring_ms_p50": 2.628867980092764,
+      "scoring_ms_p95": 2.7079279767349362
+    },
+    {
+      "seed": 33,
+      "variant": "full-r16",
+      "n": 83,
+      "threshold": 1.134972095489502,
+      "image_auroc": 0.9984126984126984,
+      "pixel_auroc_128": 0.9736005091875731,
+      "feature_bytes": 26112,
+      "backbone_bytes": 88232448,
+      "rank": 16,
+      "bank_size": null,
+      "infer_ms_p50": 695.0403649825603,
+      "infer_ms_p95": 702.8055300237611,
+      "e2e_ms_p50": 742.195992032066,
+      "e2e_ms_p95": 753.2645541243255,
+      "backbone_ms_p50": 669.0409940201789,
+      "backbone_ms_p95": 675.7379937684163,
+      "scoring_ms_p50": 1.969129079952836,
+      "scoring_ms_p95": 2.038903278298676
+    },
+    {
+      "seed": 33,
+      "variant": "bank-10pct",
+      "n": 83,
+      "threshold": 2.8024234771728516,
+      "image_auroc": 0.9809523809523809,
+      "pixel_auroc_128": 0.9831537530182641,
+      "feature_bytes": 320512,
+      "backbone_bytes": 11149176,
+      "rank": null,
+      "bank_size": 313,
+      "infer_ms_p50": 236.84061807580292,
+      "infer_ms_p95": 241.4247588487342,
+      "e2e_ms_p50": 283.62300200387836,
+      "e2e_ms_p95": 289.2275166232139,
+      "backbone_ms_p50": 199.71125503070652,
+      "backbone_ms_p95": 203.72224003076553,
+      "scoring_ms_p50": 10.312716942280531,
+      "scoring_ms_p95": 10.592546034604311
+    },
+    {
+      "seed": 33,
+      "variant": "bank-2.5pct",
+      "n": 83,
+      "threshold": 4.285102844238281,
+      "image_auroc": 0.9793650793650793,
+      "pixel_auroc_128": 0.9740985528287702,
+      "feature_bytes": 79872,
+      "backbone_bytes": 11149176,
+      "rank": null,
+      "bank_size": 78,
+      "infer_ms_p50": 231.65461304597557,
+      "infer_ms_p95": 236.62248481996357,
+      "e2e_ms_p50": 278.819871135056,
+      "e2e_ms_p95": 285.9413352329284,
+      "backbone_ms_p50": 199.99005389399827,
+      "backbone_ms_p95": 205.0960068590939,
+      "scoring_ms_p50": 4.23658499494195,
+      "scoring_ms_p95": 4.388502519577742
+    },
+    {
+      "seed": 33,
+      "variant": "tailcut-r64",
+      "n": 83,
+      "threshold": 0.45174330472946167,
+      "image_auroc": 0.9976190476190476,
+      "pixel_auroc_128": 0.9861871084937838,
+      "feature_bytes": 99840,
+      "backbone_bytes": 45626880,
+      "rank": 64,
+      "bank_size": null,
+      "infer_ms_p50": 379.9807261675596,
+      "infer_ms_p95": 385.9138665953651,
+      "e2e_ms_p50": 427.9112620279193,
+      "e2e_ms_p95": 434.0994101949036,
+      "backbone_ms_p50": 352.5638000573963,
+      "backbone_ms_p95": 358.4844498662278,
+      "scoring_ms_p50": 2.6057909708470106,
+      "scoring_ms_p95": 2.7152426773682237
+    }
+  ],
+  "thermal": [
+    {
+      "index": 0,
+      "temp": "temp=82.3'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 12,
+      "temp": "temp=82.3'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 24,
+      "temp": "temp=82.7'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 36,
+      "temp": "temp=82.7'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 48,
+      "temp": "temp=83.2'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 60,
+      "temp": "temp=83.2'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 72,
+      "temp": "temp=83.7'C",
+      "throttled": "throttled=0xe0008"
+    },
+    {
+      "index": 83,
+      "temp": "temp=79.8'C",
+      "throttled": "throttled=0xe0000"
+    }
+  ],
+  "fit": [
+    "bottle/train/good/081.png",
+    "bottle/train/good/174.png",
+    "bottle/train/good/040.png",
+    "bottle/train/good/207.png"
+  ],
+  "calibration": [
+    "bottle/train/good/002.png",
+    "bottle/train/good/139.png",
+    "bottle/train/good/198.png",
+    "bottle/train/good/136.png",
+    "bottle/train/good/204.png",
+    "bottle/train/good/190.png",
+    "bottle/train/good/031.png",
+    "bottle/train/good/080.png"
+  ]
+}

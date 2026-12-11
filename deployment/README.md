@@ -78,17 +78,31 @@ python -m edgead.server --data data/mvtec-ad --device cpu --threads 4 \
 
 ### 重跑 Pi 的壓縮比較
 
-在 Pi 4B 的 Linux 環境執行，使用 `vcgencmd` 記錄溫度與韌體旗標。程式以相同的 `bottle` 2-shot 切分、83 張影像和三組 seed，輪替五個配置的量測順序。每張都從 PNG 解碼到熱圖輸出完成才停止端到端計時。熱圖雜湊涵蓋原尺寸，Pixel AUROC 另用 128×128 格點計算。每個 seed 完成後才發布該組結果。
+在 Pi 4B 的 Linux 環境執行，使用 `vcgencmd` 記錄溫度與韌體旗標。每個 shot 以相同的 `bottle` 切分、83 張影像和三組 seed，輪替五個配置的量測順序。每張都從 PNG 解碼到熱圖輸出完成才停止端到端計時。熱圖雜湊涵蓋原尺寸，Pixel AUROC 另用 128×128 格點計算。每個 seed 完成後才發布該組結果。
 
 ```bash
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 NUMEXPR_NUM_THREADS=4
-out=results/local/pi-compression
-python -m experiments.pi_compression.benchmark --models "$EDGEAD_DINO_MODEL_DIR" \
-  --data data/mvtec-ad --out "$out" --seeds 11 22 33
-python -m experiments.pi_compression.summarize "$out"
+for shot in 1 2 4; do
+  out="results/local/pi-compression/shot-$shot"
+  python -m experiments.pi_compression.benchmark --models "$EDGEAD_DINO_MODEL_DIR" \
+    --data data/mvtec-ad --out "$out" --shots "$shot" --seeds 11 22 33
+  python -m experiments.pi_compression.summarize "$out" --shots "$shot"
+done
 ```
 
-若中斷，可以用 `--seeds` 只指定尚未完成的組別。從 GitHub 取得的逐張紀錄也可以直接執行 `python -m experiments.pi_compression.summarize results/pi-compression-bottle` 重算。[Pi 壓縮結果](../results/pi-compression-bottle/comparison.csv) · [逐張一致性核對](../results/pi-compression-bottle/validation.csv)
+若中斷，可以用 `--seeds` 只指定尚未完成的組別。每個 shot 使用獨立目錄。若程序在延遲計時中被暫停，可在新目錄完整重測該 seed，再與另外兩組連續量測彙整。
+
+從 GitHub 取得的逐張紀錄可用下列命令重新計算。最後一個步驟核對三種 shot 的巢狀擬合切分、共用校準集，以及相同 seed 下每張測試影像的標籤與執行順序，再產生 15 列比較表。[跨 shot 的 Pi 完整結果](../results/rq1-compression/pi-bottle-comparison.csv)
+
+```bash
+rq=results/rq1-compression
+python -m experiments.pi_compression.summarize "$rq/pi-bottle-shot-1" --shots 1
+python -m experiments.pi_compression.summarize results/pi-compression-bottle --shots 2
+python -m experiments.pi_compression.summarize "$rq/pi-bottle-shot-4" --shots 4
+python -m experiments.pi_compression.compare_shots \
+  --shot-1 "$rq/pi-bottle-shot-1" --shot-2 results/pi-compression-bottle \
+  --shot-4 "$rq/pi-bottle-shot-4" --out "$rq/pi-bottle-comparison.csv"
+```
 
 ### 重跑 Pi 與桌機的 CPU 對照
 

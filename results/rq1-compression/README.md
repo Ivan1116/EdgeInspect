@@ -11,6 +11,12 @@
 
 ![224 px 四類完整測試集的影像及像素 AUROC](quality-224.png)
 
+## Pi 4B 瓶身配對實測
+
+[15 個配置的比較表](pi-bottle-comparison.csv) 收錄三種 shot 在板端的實際延遲、參考特徵大小及 Image／Pixel AUROC。每種 shot 跑五個配置、三組 seed，同一組的 83 張影像輪替配置順序，端到端延遲含 PNG 解碼。每個 seed 各自計算 P50 與 P95，再取三者的中位數。AUROC 取三個 seed 的平均。1-shot 的 seed 33 採用獨立、連續的重測。
+
+每組原始 CSV 含逐張分數、判定、延遲與原尺寸熱圖的 SHA-256，JSON 含擬合與校準檔名、板溫與韌體旗標。[1-shot 原始紀錄](pi-bottle-shot-1/) · [2-shot 原始紀錄](../pi-compression-bottle/) · [4-shot 原始紀錄](pi-bottle-shot-4/) · [板端重跑與彙整方式](../../deployment/README.md#重跑-pi-的壓縮比較)
+
 ## 重跑品質比較
 
 在專案根目錄安裝模型依賴、備妥 MVTec AD 與專案所用的 DINOv2 Small 和 ResNet18 權重。若使用本機權重，將 `EDGEAD_DINO_MODEL_DIR` 指向含 `dinov2-with-registers-small/` 的目錄，將 `TORCH_HOME` 指向含 `hub/checkpoints/` 的快取。

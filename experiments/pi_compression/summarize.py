@@ -28,7 +28,7 @@ def dump_csv(path, rows):
         writer.writerows(rows)
 
 
-def summarize(root, seeds):
+def summarize(root, seeds, shots=2):
     grouped = {variant: [] for variant in VARIANTS}
     validations = []
     reference_images = None
@@ -37,7 +37,7 @@ def summarize(root, seeds):
         with (root / f"seed-{seed}-images.csv").open() as file:
             images = list(csv.DictReader(file))
         assert len(images) == 415 and len(run["rows"]) == 5
-        assert len(run["fit"]) == 2 and len(run["calibration"]) == 8
+        assert len(run["fit"]) == run.get("shots", shots) == shots and len(run["calibration"]) == 8
         assert set(run["fit"]).isdisjoint(run["calibration"])
         assert {r["variant"] for r in run["rows"]} == set(VARIANTS)
         observations = {}
@@ -122,6 +122,7 @@ def summarize(root, seeds):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--shots", type=int, choices=(1, 2, 4), default=2)
     parser.add_argument("--seeds", nargs="+", type=int, default=[11, 22, 33])
     args = parser.parse_args()
-    summarize(args.root, args.seeds)
+    summarize(args.root, args.seeds, args.shots)

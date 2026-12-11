@@ -150,7 +150,19 @@ Pi 連續量測的最高採樣溫度為 84.2°C，韌體曾回報限頻。結果
 | PatchCore 10% coreset | 10.63 | 156.0 | 274.1 | 282.4 | 98.33 | 98.19 |
 | PatchCore 2.5% coreset | 10.63 | 39.0 | 270.7 | 277.7 | 97.43 | 96.02 |
 
-六層版保留原有第 3～6 層特徵，端到端 P50 下降 42.7%。在 83 張影像、三個 seed 的 249 次配對中，分數、判定與原尺寸熱圖雜湊全部相同。降低 PCA rank 或縮小記憶庫主要減少參考特徵的儲存，這次的 Pixel AUROC 均有下降。六層版的逐張一致性目前驗證範圍為 `bottle`、224 px、2-shot。[逐張驗證](results/pi-compression-bottle/validation.csv) · [完整數據](results/pi-compression-bottle/) · [部署流程](deployment/README.md)
+### Pi 4B 的 1／2／4-shot 配對結果
+
+這三種 shot 共用 83 張瓶身影像（20 張正常、63 張瑕疵）。每個 shot 評估五個配置、三個 seed。兩個差值欄都用壓縮後減去壓縮前，單位是 AUROC 百分點。
+
+| Shot | 十二層 → 六層端到端 P50（ms） | P50 降幅 | PCA rank 64 → 16 的 Pixel AUROC 差值 | 記憶庫 10% → 2.5% 的 Pixel AUROC 差值 |
+|---|---:|---:|---:|---:|
+| 1 | 721.0 → 411.9 | 42.9% | −1.10 個百分點 | −10.03 個百分點 |
+| 2 | 720.9 → 413.4 | 42.7% | −1.22 個百分點 | −2.17 個百分點 |
+| 4 | 732.5 → 421.0 | 42.5% | −1.21 個百分點 | −0.67 個百分點 |
+
+在 747 次「同一影像、同一 shot、同一 seed」的配對中，rank 64 的六層與十二層 SubspaceAD 異常分數、PASS／FAIL 判定及原尺寸熱圖雜湊逐張相同，九組校準門檻也相同。六層版保留第 3～6 層的特徵，省下讀取這些特徵後的骨幹計算。PatchCore 的記憶庫縮到 2.5% 時，1-shot 定位損失最大。與桌機 224 px 瓶身結果逐組核對，兩種 PCA rank 與兩種記憶庫比例共 36 組配對，Image AUROC 全部相同，Pixel AUROC 最大絕對差小於 0.00000008（0～1 尺度）。
+
+1-shot 的 seed 33 曾於計時途中暫停，表內採用從暖機到最後一張均連續執行的重測結果。延遲取同一 shot 內的配對配置作比較，各次板溫與韌體旗標收錄於原始 JSON。[三種 shot 的 15 個配置結果](results/rq1-compression/pi-bottle-comparison.csv) · [1-shot 逐張驗證](results/rq1-compression/pi-bottle-shot-1/validation.csv) · [2-shot 逐張驗證](results/pi-compression-bottle/validation.csv) · [4-shot 逐張驗證](results/rq1-compression/pi-bottle-shot-4/validation.csv)
 
 ## 板端實驗與展示
 

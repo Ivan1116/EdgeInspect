@@ -45,7 +45,7 @@ python -m edgead.server --data data/mvtec-ad --device cpu --port 3000
 
 ## Pi 4B 六層壓縮模型
 
-看板可用 `--subspace-backbone dinov2-small-6block` 選用六層 DINOv2 Small。先從公開的十二層 checkpoint 匯出六層權重，再啟動服務。在 `bottle` 2-shot、224 px 的 Pi 4B 對測中，端到端 P50 從 721 ms 降到 413 ms，三組 seed 共 249 次配對的分數、判定與完整熱圖均相同。[權重匯出與啟動步驟](deployment/README.md#在-pi-上選用六層-subspacead) · [壓縮量測與資料](results/pi-compression-bottle/)
+看板可用 `--subspace-backbone dinov2-small-6block` 選用六層 DINOv2 Small。先從公開的十二層 checkpoint 匯出六層權重，再啟動服務。在 Pi 4B 的 224 px 瓶身測試中，1／2／4-shot 的端到端 P50 降低 42.5%～42.9%。三組 seed 合計 747 次配對，分數、判定與原尺寸熱圖均逐張相同。[權重匯出與啟動步驟](deployment/README.md#在-pi-上選用六層-subspacead) · [三種 shot 的壓縮量測](results/rq1-compression/pi-bottle-comparison.csv)
 
 ## 重跑評估
 

@@ -50,7 +50,7 @@ def board_sample():
 
 def run(args, seed, output_dir):
     data = args.data.resolve()
-    split = fewshot_split(data, "bottle", 2, seed)
+    split = fewshot_split(data, "bottle", args.shots, seed)
     samples = list(test_samples(data, "bottle"))
     assert len(samples) == 83
     random.Random(seed).shuffle(samples)
@@ -143,6 +143,7 @@ def run(args, seed, output_dir):
             )
     thermal.append(dict(index=len(samples), **board_sample()))
     meta = dict(
+        shots=args.shots,
         rows=summary,
         thermal=thermal,
         fit=[p.relative_to(data).as_posix() for p in split.fit],
@@ -155,6 +156,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("data", "models", "out"):
         parser.add_argument("--" + flag, type=Path, required=True)
+    parser.add_argument("--shots", type=int, choices=(1, 2, 4), default=2)
     parser.add_argument("--seeds", nargs="+", type=int, default=[11, 22, 33])
     args = parser.parse_args()
     torch.set_num_threads(4)
@@ -162,6 +164,9 @@ if __name__ == "__main__":
     args.out.mkdir(exist_ok=True, parents=True)
     with (args.out / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for existing in args.out.glob("seed-*.json"):
+            if len(json.loads(existing.read_text())["fit"]) != args.shots:
+                parser.error("use a separate output directory for each shot count")
         for seed in args.seeds:
             if (args.out / f"seed-{seed}.json").exists():
                 parser.error(f"seed {seed} already completed in {args.out}")
